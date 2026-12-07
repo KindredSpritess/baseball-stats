@@ -729,7 +729,11 @@ class Play extends Model
 
         $bases = self::getBases($event);
         $stat = null;
-        if ($stat = $event->consume('SB')) {
+        if ($stat = $event->consume('SB') ||
+            $stat = $event->consume('Sb') ||
+            $stat = $event->consume('DSB') ||
+            $stat = $event->consume('DSb')
+        ) {
             $countStats && throw_unless($game->fielding(1), "no-one at catcher.")->evt('PSB');
             $countStats && throw_unless($game->fielding(2), "no-one at catcher.")->evt('CSB');
             $game->advanceRunner($runner, $bases);
@@ -764,6 +768,9 @@ class Play extends Model
             $countStats && $game->pitching()->evt('WP');
             $game->advanceRunner($runner, $bases, true);
             $logFormat = '[0,2] to :base on a wild pitch|[3,*] scores on a wild pitch';
+        } elseif ($event->consume('DI')) {
+            $game->advanceRunner($runner, $bases);
+            $logFormat = '[0,2] to :base on defensive indifference|[3,*] scores on defensive indifference';
         } elseif ($event->empty() && ($b + $bases > 2)) {
             // NOTE: for GIDP or ROE 2 outs need to use FC.
             $countStats && $game->hitting()->evt('RBI');
