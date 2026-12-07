@@ -26,6 +26,7 @@ class ImportScheduleGameDayCommand extends Command
     $this->gamedayClient = Http::baseUrl(config('services.gameday.base_url'))
       ->withHeaders([
         'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+        'sec-fetch-dest' => 'document',
       ]);
     if ($seasonId) {
       $this->importSeasonFromGameDay(Season::findOrFail($seasonId));
@@ -189,7 +190,7 @@ class ImportScheduleGameDayCommand extends Command
     }
     $unknownGames->each(function ($fixtureId) use (&$deets) {
       $game = Game::find($deets['games'][$fixtureId]);
-      if ($game && posix_isatty(STDIN) && $this->confirm("Do you want to delete the game '{$game->homeTeam->name} vs {$game->awayTeam->name}' on {$game->firstPitch->toDateString()}?")) {
+      if ($game && posix_isatty(STDIN) && $this->confirm("Do you want to delete the game '{$game->home_team->name} vs {$game->away_team->name}' on {$game->firstPitch->toDateString()}?")) {
         $game->delete();
         unset($deets['games'][$fixtureId]);
       }
