@@ -15,7 +15,7 @@ class MergePersonCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'person:merge {source_id : The ID of the person to keep (Person A)} {target_id : The ID of the person to merge and delete (Person B)}';
+    protected $signature = 'person:merge {--force : Force the merge without confirmation} {source_id : The ID of the person to keep (Person A)} {target_id : The ID of the person to merge and delete (Person B)}';
 
     /**
      * The console command description.
@@ -51,7 +51,7 @@ class MergePersonCommand extends Command
         }
 
         $this->info("Merging Person B ({$target->firstName} {$target->lastName}, ID: {$targetId}) into Person A ({$source->firstName} {$source->lastName}, ID: {$sourceId})");
-        if (!$this->confirm("Are you sure? This will reassign all Player records and delete Person B.", false)) {
+        if (!$this->option('force') && !$this->confirm("Are you sure? This will reassign all Player records and delete Person B.", false)) {
             $this->info('Merge cancelled.');
             return 0;
         }
