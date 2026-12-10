@@ -729,10 +729,10 @@ class Play extends Model
 
         $bases = self::getBases($event);
         $stat = null;
-        if ($stat = $event->consume('SB') ||
-            $stat = $event->consume('Sb') ||
-            $stat = $event->consume('DSB') ||
-            $stat = $event->consume('DSb')
+        if (($stat = $event->consume('SB')) ||
+            ($stat = $event->consume('Sb')) ||
+            ($stat = $event->consume('DSB')) ||
+            ($stat = $event->consume('DSb'))
         ) {
             $countStats && throw_unless($game->fielding(1), "no-one at catcher.")->evt('PSB');
             $countStats && throw_unless($game->fielding(2), "no-one at catcher.")->evt('CSB');
